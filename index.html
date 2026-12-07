@@ -46,6 +46,52 @@
       font-weight: 600;
       margin: 2rem 1rem;
     }
+    main {
+      max-width: 720px;
+      margin: 0 auto 3rem;
+      padding: 0 1rem;
+    }
+    h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid #eeeeee;
+    }
+    .tarjeta {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+      border: 1px solid #eeeeee;
+      border-radius: 6px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .tarjeta:hover,
+    .tarjeta:focus-visible {
+      border-color: #000000;
+    }
+    .tarjeta img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-bottom: 1px solid #eeeeee;
+    }
+    .tarjeta div {
+      padding: 0.8rem 1rem;
+    }
+    .tarjeta h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0 0 0.3rem;
+    }
+    .tarjeta p {
+      font-size: 0.9rem;
+      color: #555555;
+      margin: 0;
+    }
   </style>
 </head>
 <body>
@@ -54,6 +100,19 @@
     <button id="cambiar" type="button" aria-label="Cambiar grafo">Clásico ↻</button>
   </header>
   <h1>Juan Camilo Castaño Chavarriaga</h1>
+
+  <main>
+    <section aria-labelledby="presentaciones">
+      <h2 id="presentaciones">Presentaciones</h2>
+      <a class="tarjeta" href="presentaciones/avances-calibracion-ancho/">
+        <img src="presentaciones/avances-calibracion-ancho/portada.jpg" alt="Portada: Calibración de cámara y medición preliminar del ancho" width="1600" height="900" loading="lazy">
+        <div>
+          <h3>Calibración de cámara y medición preliminar del ancho</h3>
+          <p>Informe de resultados iniciales y plan de continuación: calibración de la cámara y primera medición del ancho del cordón de cemento.</p>
+        </div>
+      </a>
+    </section>
+  </main>
 
   <script>
     // Modelos de Wolfram: un grafo que evoluciona aplicando una regla de reescritura.
