@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Juan Camilo Castaño Chavarriaga</title>
+  <style>
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: #111111;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      border-bottom: 1px solid #eeeeee;
+    }
+    #grafo {
+      display: block;
+      width: 100%;
+      height: 280px;
+    }
+    header {
+      position: relative;
+    }
+    #cambiar {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      font: inherit;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      background: transparent;
+      color: #000000;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      opacity: 0.25;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    #cambiar:hover,
+    #cambiar:focus-visible {
+      opacity: 0.8;
+    }
+    h1 {
+      text-align: center;
+      font-weight: 600;
+      margin: 2rem 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <canvas id="grafo" aria-hidden="true"></canvas>
+    <button id="cambiar" type="button" aria-label="Cambiar grafo">Clásico ↻</button>
+  </header>
+  <h1>Juan Camilo Castaño Chavarriaga</h1>
+
+  <script>
+    // Modelos de Wolfram: un grafo que evoluciona aplicando una regla de reescritura.
+    // Las letras de la izquierda se emparejan con nodos existentes;
+    // las letras que solo aparecen a la derecha son nodos nuevos.
+    const REGLAS = [
+      {
+        nombre: 'Clásico',
+        izq: [['x', 'y'], ['x', 'z']],
+        der: [['x', 'z'], ['x', 'w'], ['y', 'w'], ['z', 'w']],
+        inicio: [[0, 0], [0, 0]]
+      },
+      {
+        nombre: 'Árbol',
+        izq: [['x', 'y']],
+        der: [['x', 'y'], ['y', 'z']],
+        inicio: [[0, 0]]
+      },
+      {
+        nombre: 'Triángulos',
+        izq: [['x', 'y']],
+        der: [['x', 'y'], ['y', 'z'], ['z', 'x']],
+        inicio: [[0, 1], [1, 2], [2, 0]]
+      },
+      {
+        nombre: 'Cadena',
+        izq: [['x', 'y'], ['y', 'z']],
+        der: [['x', 'z'], ['y', 'z'], ['z', 'w'], ['w', 'x']],
+        inicio: [[0, 0], [0, 0]]
+      },
+      {
+        nombre: 'Malla',
+        izq: [['x', 'y'], ['y', 'z']],
+        der: [['x', 'w'], ['w', 'y'], ['y', 'z'], ['z', 'w']],
+        inicio: [[0, 1], [1, 2], [2, 0]]
+      }
+    ];
+
+    const canvas = document.getElementById('grafo');
+    const ctx = canvas.getContext('2d');
+    const MAX_NODOS = 300;
+    let regla = REGLAS[0];
+    let nodos, aristas, ultimoPaso = 0;
+
+    function reiniciar() {
+      const n = Math.max(...regla.inicio.flat()) + 1;
+      nodos = [];
+      for (let i = 0; i < n; i++) {
+        const ang = (i / n) * Math.PI * 2;
+        nodos.push({ x: Math.cos(ang) * 10, y: Math.sin(ang) * 10, vx: 0, vy: 0 });
+      }
+      aristas = regla.inicio.map(a => [...a]);
+    }
+
+    // Busca al azar un conjunto de aristas distintas que encaje con el lado izquierdo.
+    function buscarCoincidencia() {
+      const porNodo = new Map();
+      aristas.forEach((a, i) => {
+        for (const v of new Set(a)) {
+          if (!porNodo.has(v)) porNodo.set(v, []);
+          porNodo.get(v).push(i);
+        }
+      });
+
+      function buscarConVars(k, usadas, vars) {
+        if (k === regla.izq.length) return { usadas, vars };
+        const patron = regla.izq[k];
+        const fijo = patron.find(s => vars.has(s));
+        const candidatas = fijo !== undefined
+          ? porNodo.get(vars.get(fijo)) || []
+          : aristas.map((_, i) => i);
+        const inicio = Math.floor(Math.random() * (candidatas.length || 1));
+        for (let c = 0; c < candidatas.length; c++) {
+          const i = candidatas[(inicio + c) % candidatas.length];
+          if (usadas.includes(i)) continue;
+          const nuevas = new Map(vars);
+          let ok = true;
+          patron.forEach((s, j) => {
+            const v = aristas[i][j];
+            if (nuevas.has(s) && nuevas.get(s) !== v) ok = false;
+            else nuevas.set(s, v);
+          });
+          if (!ok) continue;
+          const r = buscarConVars(k + 1, [...usadas, i], nuevas);
+          if (r) return r;
+        }
+        return null;
+      }
+
+      return buscarConVars(0, [], new Map());
+    }
+
+    function aplicarRegla() {
+      const m = buscarCoincidencia();
+      if (!m) { reiniciar(); return; }
+      const vars = m.vars;
+      const conocidos = [...vars.values()];
+      let cx = 0, cy = 0;
+      for (const v of conocidos) { cx += nodos[v].x; cy += nodos[v].y; }
+      cx /= conocidos.length; cy /= conocidos.length;
+      for (const par of regla.der) {
+        for (const s of par) {
+          if (!vars.has(s)) {
+            vars.set(s, nodos.length);
+            nodos.push({
+              x: cx + (Math.random() - 0.5) * 10,
+              y: cy + (Math.random() - 0.5) * 10,
+              vx: 0, vy: 0
+            });
+          }
+        }
+      }
+      const quitar = new Set(m.usadas);
+      aristas = aristas.filter((_, i) => !quitar.has(i));
+      for (const [s, t] of regla.der) aristas.push([vars.get(s), vars.get(t)]);
+    }
+
+    function simular() {
+      const n = nodos.length;
+      // repulsión
+      for (let i = 0; i < n; i++) {
+        const a = nodos[i];
+        for (let j = i + 1; j < n; j++) {
+          const b = nodos[j];
+          let dx = a.x - b.x, dy = a.y - b.y;
+          const d2 = dx * dx + dy * dy + 0.01;
+          const f = 60 / d2;
+          dx *= f; dy *= f;
+          a.vx += dx; a.vy += dy;
+          b.vx -= dx; b.vy -= dy;
+        }
+      }
+      // resortes
+      for (const [s, t] of aristas) {
+        if (s === t) continue;
+        const a = nodos[s], b = nodos[t];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+        const f = (d - 12) * 0.02 / d;
+        a.vx += dx * f; a.vy += dy * f;
+        b.vx -= dx * f; b.vy -= dy * f;
+      }
+      // integrar
+      for (const p of nodos) {
+        p.vx = (p.vx - p.x * 0.002) * 0.6;
+        p.vy = (p.vy - p.y * 0.002) * 0.6;
+        p.x += p.vx; p.y += p.vy;
+      }
+    }
+
+    function dibujar() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr; canvas.height = h * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // encajar el grafo en la cabecera
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const p of nodos) {
+        minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+        minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+      }
+      const ancho = Math.max(maxX - minX, 1), alto = Math.max(maxY - minY, 1);
+      const escala = Math.min((w - 40) / ancho, (h - 40) / alto, 4);
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      const X = p => w / 2 + (p.x - cx) * escala;
+      const Y = p => h / 2 + (p.y - cy) * escala;
+
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const [s, t] of aristas) {
+        if (s === t) continue;
+        ctx.moveTo(X(nodos[s]), Y(nodos[s]));
+        ctx.lineTo(X(nodos[t]), Y(nodos[t]));
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#000000';
+      for (const p of nodos) {
+        ctx.beginPath();
+        ctx.arc(X(p), Y(p), 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function bucle(t) {
+      if (t - ultimoPaso > 50) {
+        if (nodos.length >= MAX_NODOS) reiniciar();
+        else aplicarRegla();
+        ultimoPaso = t;
+      }
+      simular();
+      dibujar();
+      requestAnimationFrame(bucle);
+    }
+
+    // botón para pasar al siguiente grafo
+    const boton = document.getElementById('cambiar');
+    boton.addEventListener('click', () => {
+      regla = REGLAS[(REGLAS.indexOf(regla) + 1) % REGLAS.length];
+      boton.textContent = regla.nombre + ' ↻';
+      reiniciar();
+    });
+
+    reiniciar();
+    requestAnimationFrame(bucle);
+  </script>
+</body>
+</html>
