@@ -241,6 +241,25 @@ video.sin-nav{pointer-events:auto}
 .cuerpo.centrado{justify-content:center}
 .marco.lamina .nota{fill:currentColor}
 .texto-claro{color:var(--ink)}
+.caja{background:var(--panel); border:2px solid var(--faint); border-radius:14px; padding:22px 28px; display:flex; flex-direction:column; gap:8px; min-width:0}
+.rejilla2{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+.rejilla3{display:grid; grid-template-columns:repeat(3,1fr); gap:20px}
+.rejilla4{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+.proceso .paso-c{flex:1; align-items:center; justify-content:center; text-align:center; padding:14px 10px}
+.apretado .caja{padding:16px 24px; gap:2px}
+.apretado .texto{line-height:1.3}
+pre.codigo{white-space:pre; color:var(--ink)}
+.red{display:flex; flex-direction:column; flex:none}
+.red-bus{border:2px solid var(--ink); border-radius:14px; padding:10px 24px; text-align:center}
+.red-nodos{display:grid; grid-template-columns:repeat(5,1fr); gap:16px; padding-top:28px}
+.nodo{position:relative; background:var(--panel); border:2px solid var(--faint); border-radius:14px; padding:12px 10px; text-align:center; display:flex; flex-direction:column; gap:2px}
+.nodo::before{content:""; position:absolute; left:50%; top:-30px; height:28px; border-left:2px solid var(--ink)}
+.nodo.pendiente{border-color:var(--gold)}
+.barra-fila{display:grid; grid-template-columns:260px 720px 1fr; align-items:center; column-gap:24px}
+.barra{display:flex; height:44px; margin-bottom:4px}
+.barra span{display:block; height:100%}
+.barra .con{background:var(--gold)} .barra .sin{background:var(--blue)}
+
 </style>
 </head>
 <body>
@@ -252,10 +271,333 @@ video.sin-nav{pointer-events:auto}
   <div class="zona centro">
     <div class="tapa el m-fade" data-b="0">
       <div class="regla"></div>
-      <h1 class="tapa-titulo">Calibración de cámara<br>y medición preliminar<br>del ancho</h1>
+      <h1 class="tapa-titulo">Telemetría, calibración<br>de cámara y medición<br>preliminar del ancho</h1>
       <div class="regla"></div>
       <p class="tapa-sub">Informe de resultados iniciales y plan de continuación</p>
+      <p class="tapa-sub" style="margin-top:28px">Universidad Nacional de Colombia · Argos<br>Visitas técnicas y avance de visión artificial · 25 nov – 7 dic 2026</p>
     </div>
+  </div>
+</section>
+
+<!-- ═══════════ SECCIÓN 0 · TELEMETRÍA (contenido del informe de seguimiento) ═══════════ -->
+<section class="slide" data-label="Sección telemetría">
+  <div class="zona centro">
+    <div class="tapa el m-fade" data-b="0">
+      <div class="regla"></div>
+      <h1 class="tapa-titulo">De la telemetría<br>al modelo de visión</h1>
+      <div class="regla"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-label="Resultados obtenidos">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Resultados obtenidos</h2>
+    <div class="cuerpo">
+      <div class="col el sube" data-b="0" style="flex:0 0 800px; gap:12px">
+        <div class="marco pantalla" style="height:452px"><img src="medios/t_camara200.jpg" alt="Fotograma real de la cámara .200"></div>
+        <p class="nota">Fotograma real de la cámara .200</p>
+      </div>
+      <div class="col" style="justify-content:center">
+        <p class="texto el m-fade" data-b="1"><b>25 nov:</b> posiciones y estado de máquina.</p>
+        <p class="texto el m-fade" data-b="2"><b>3 dic:</b> dos flujos de video y caracterización del PLC industrial.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-label="Variables del controlador">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Variables extraídas del controlador</h2>
+    <p class="nota texto-claro el m-fade" data-b="0" style="margin-top:-12px">En la primera visita, el 25 de noviembre, se hizo la consulta HTTP GET /machine/status. Esta es la respuesta JSON original.</p>
+    <div class="cuerpo">
+      <div class="caja el sube" data-b="0" style="flex:0 0 720px; justify-content:center">
+<pre class="codigo" style="margin:0">"axes": [
+  {"letter":"X", "machinePosition":1500},
+  {"letter":"Y", "machinePosition":4466.344},
+  {"letter":"Z", "machinePosition":2249.977},
+  {"letter":"U", "machinePosition":-0.005}
+]
+"requestedSpeed": 0
+"status": "idle"</pre>
+      </div>
+      <div class="col" style="gap:24px">
+        <div class="rejilla2 el sube" data-b="1">
+          <div class="caja"><p class="nota">X</p><p class="h2">1500</p></div>
+          <div class="caja"><p class="nota">Y</p><p class="h2">4466,344</p></div>
+          <div class="caja"><p class="nota">Z</p><p class="h2">2249,977</p></div>
+          <div class="caja"><p class="nota">U</p><p class="h2">−0,005</p></div>
+        </div>
+        <p class="nota texto-claro el m-fade" data-b="2">Posiciones reportadas por Duet en reposo; no equivalen necesariamente a mediciones de encoder.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-label="Registro continuo">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">De una consulta a un registro continuo</h2>
+    <div class="proceso" style="align-items:flex-start">
+      <div class="caja paso-c el sube" data-b="0"><p class="texto">Recolector Python</p></div>
+      <div class="flecha el sube" data-b="0" style="padding-top:22px"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24h32M28 12l12 12-12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="caja paso-c el sube" data-b="0"><p class="texto">Consultas periódicas</p></div>
+      <div class="flecha el sube" data-b="0" style="padding-top:22px"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24h32M28 12l12 12-12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="caja paso-c el sube" data-b="0"><p class="texto">Timestamps</p></div>
+      <div class="flecha el sube" data-b="0" style="padding-top:22px"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24h32M28 12l12 12-12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="caja paso-c el sube" data-b="0"><p class="texto">JSONL</p></div>
+    </div>
+    <div class="rejilla3 el sube" data-b="1">
+      <div class="caja"><p class="h2">30/30</p><p class="nota">capturas exitosas</p></div>
+      <div class="caja"><p class="h2">35,32 s</p><p class="nota">entre primera y última</p></div>
+      <div class="caja"><p class="h2">0,82 Hz</p><p class="nota">frecuencia observada</p></div>
+    </div>
+    <div class="col" style="gap:8px; flex:none">
+      <p class="texto el m-fade" data-b="2"><b>Resultado:</b> adquisición automatizada en reposo.</p>
+      <p class="texto el m-fade" data-b="3"><b>Pendiente:</b> repetir durante impresión y validar frecuencia, latencia y significado físico de las posiciones.</p>
+      <p class="nota el m-fade" data-b="3">Prueba de concepto de la primera visita. Fuente: resultados documentados en su presentación; JSONL original no localizado.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-label="Primera captura">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Primera captura visual</h2>
+    <div class="cuerpo">
+      <div class="col el sube" data-b="0" style="flex:0 0 860px; gap:12px">
+        <div class="marco pantalla" style="height:486px"><img src="medios/t_primera_captura.jpg" alt="Fotograma extraído a los 5 s de camera_01_test"></div>
+        <p class="nota">Fotograma extraído a los 5 s de camera_01_test; no es el JPEG original descargado por ISAPI.</p>
+      </div>
+      <div class="col" style="gap:20px">
+        <p class="nota texto-claro el m-fade" data-b="1">En la segunda visita, el 3 de diciembre, ISAPI permitió descargar una imagen y RTSP permitió grabar el flujo de video.</p>
+        <div class="caja el sube" data-b="2">
+          <p class="h2" style="margin-bottom:6px">Prueba inicial</p>
+          <p class="texto">2688 × 1520 px</p>
+          <p class="texto">H.264 · 25,07 FPS</p>
+          <p class="texto">30 s · 752 cuadros</p>
+          <p class="texto">18,71 MB</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-label="Dos cámaras">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Grabación concurrente de las dos cámaras</h2>
+    <p class="nota texto-claro el m-fade" data-b="0" style="margin-top:-12px">Dos procesos FFmpeg graban dos archivos MP4 independientes.</p>
+    <div class="cuerpo">
+      <div class="col el sube" data-b="0" style="gap:12px">
+        <div class="marco pantalla" style="height:374px"><video class="sin-nav" src="medios/t_camara200.mp4" controls muted loop playsinline preload="auto"></video></div>
+        <p class="texto"><b>Cámara .200</b> · 11,17 MB</p>
+      </div>
+      <div class="col el sube" data-b="0" style="gap:12px">
+        <div class="marco pantalla" style="height:374px"><video class="sin-nav" src="medios/t_camara201.mp4" controls muted loop playsinline preload="auto"></video></div>
+        <p class="texto"><b>Cámara .201</b> · 7,69 MB</p>
+      </div>
+    </div>
+    <p class="nota texto-claro el m-fade" data-b="1">30 s por cámara · 752 cuadros · 25,07 FPS · 2,26 GB/h combinados estimados en reposo.</p>
+  </div>
+</section>
+
+<section class="slide" data-label="Interfaz industrial">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">La interfaz industrial muestra más información</h2>
+    <p class="nota texto-claro el m-fade" data-b="0" style="margin-top:-12px">Las señales de material no se encontraron como mediciones explícitas en el JSON del Duet.</p>
+    <div class="cuerpo centrado">
+      <div class="col el sube" data-b="0" style="flex:0 0 560px; gap:12px">
+        <div class="marco pantalla" style="height:420px"><img src="medios/t_tolva_bombeo.jpg" alt="Pantalla de material: nivel de tolva y bombeo"></div>
+        <p class="texto"><b>Material:</b> nivel de tolva y bombeo</p>
+      </div>
+      <div class="col el sube" data-b="1" style="flex:0 0 560px; gap:12px">
+        <div class="marco pantalla" style="height:420px"><img src="medios/t_graficas.jpg" alt="Pantalla de gráficas SENSOR, TRQ, Fill y PUMP"></div>
+        <p class="texto"><b>Gráficas:</b> SENSOR, TRQ, Fill y PUMP</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-label="Omron">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Omron NJ501-1400</h2>
+    <p class="nota texto-claro el m-fade" data-b="0" style="margin-top:-12px">Soft-NA se conecta al equipo .10:80; su asociación exacta con la CPU está pendiente de confirmar.</p>
+    <div class="cuerpo centrado">
+      <div class="col el sube" data-b="0" style="flex:0 0 600px; gap:12px">
+        <div class="marco pantalla" style="height:410px"><img src="medios/t_omron_cpu.jpg" alt="CPU Omron NJ501-1400"></div>
+        <p class="texto">CPU · EtherNet/IP · EtherCAT</p>
+      </div>
+      <div class="col el sube" data-b="1" style="flex:0 0 600px; gap:12px">
+        <div class="marco pantalla" style="height:410px"><img src="medios/t_omron_modulos.jpg" alt="Módulos de encoders, I/O y seguridad"></div>
+        <p class="texto">Módulos de encoders, I/O y seguridad</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-label="Topología">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Topología lógica de la red industrial</h2>
+    <div class="red el sube" data-b="0">
+      <div class="red-bus"><p class="texto"><b>LAN industrial 192.168.1.0/24</b> · Gateway 192.168.1.1</p></div>
+      <div class="red-nodos">
+        <div class="nodo"><p class="nota texto-claro"><b>Portátil Fedora</b></p><p class="texto"><b>.103</b></p><p class="nota">Recolector externo</p></div>
+        <div class="nodo"><p class="nota texto-claro"><b>Duet 3</b></p><p class="texto"><b>.2</b></p><p class="nota">HTTP · JSON</p></div>
+        <div class="nodo"><p class="nota texto-claro"><b>PC industrial</b></p><p class="texto"><b>.90</b></p><p class="nota">Edge + Soft-NA</p></div>
+        <div class="nodo pendiente"><p class="nota texto-claro"><b>Equipo Omron*</b></p><p class="texto"><b>.10</b></p><p class="nota">HTTP · Digest 401</p></div>
+        <div class="nodo"><p class="nota texto-claro"><b>Cámaras IP</b></p><p class="texto"><b>.200 / .201</b></p><p class="nota">RTSP · H.264</p></div>
+      </div>
+    </div>
+    <div class="col el sube" data-b="1" style="gap:12px; flex:none">
+      <p class="nota texto-claro"><b>Comunicaciones verificadas</b> en las dos visitas, en el segmento 192.168.1.0/24:</p>
+      <div class="rejilla4">
+        <div class="caja" style="padding:14px 20px; gap:2px"><p class="nota texto-claro"><b>Fedora → Duet</b></p><p class="nota">GET /machine/status</p></div>
+        <div class="caja" style="padding:14px 20px; gap:2px"><p class="nota texto-claro"><b>Fedora → cámaras</b></p><p class="nota">RTSP; ISAPI en .200</p></div>
+        <div class="caja" style="padding:14px 20px; gap:2px"><p class="nota texto-claro"><b>Edge (.90) → Duet</b></p><p class="nota">TCP 80</p></div>
+        <div class="caja" style="padding:14px 20px; gap:2px"><p class="nota texto-claro"><b>Soft-NA (.90) → .10</b></p><p class="nota">TCP 80</p></div>
+      </div>
+    </div>
+    <p class="nota el m-fade" data-b="2">* NJ501-1400 identificado físicamente; asociación con .10 pendiente. Puerto EtherCAT y acoplador NX-ECC203 observados; recorrido del bus no verificado. Esquema lógico: no representa el cableado físico ni confirma acceso OPC UA.</p>
+  </div>
+</section>
+
+<section class="slide" data-label="Variables físicas">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">¿Cómo obtener las variables físicas?</h2>
+    <p class="texto el m-fade" data-b="0" style="margin-top:-12px">Solicitar una interfaz documentada de solo lectura al responsable técnico / fabricante.</p>
+    <div class="proceso" style="align-items:stretch">
+      <div class="caja el sube" data-b="0" style="flex:1; min-height:0px"><p class="texto" style="color:var(--gold)"><b>1 / Verificar</b></p><p class="texto">Modelo y versión del PLC.</p><p class="texto">OPC UA habilitado, permisos y tabla de variables.</p></div>
+      <div class="flecha el sube" data-b="1" style="padding-top:90px"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24h32M28 12l12 12-12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="caja el sube" data-b="1" style="flex:1; min-height:0px"><p class="texto" style="color:var(--gold)"><b>2 / Integrar</b></p><p class="texto">Cliente Python con acceso autorizado.</p><p class="texto">Validar unidades, timestamps y frecuencia.</p></div>
+      <div class="flecha el sube" data-b="2" style="padding-top:90px"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24h32M28 12l12 12-12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="caja el sube" data-b="2" style="flex:1; min-height:0px"><p class="texto" style="color:var(--gold)"><b>3 / Alternativas</b></p><p class="texto">EtherNet/IP autorizado o exportación de registros.</p><p class="texto">Instrumentación externa si no existe medición.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-label="Centralizar">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Centralizar lo que ya podemos adquirir</h2>
+    <p class="texto el m-fade" data-b="0" style="margin-top:-12px">Para la siguiente visita: primera transmisión a AWS y preparación de pruebas durante impresión.</p>
+    <div class="proceso" style="align-items:stretch">
+      <div class="caja el sube" data-b="0" style="flex:1; min-height:0px"><p class="texto" style="color:var(--gold)"><b>Fuentes</b></p><p class="texto">Duet: HTTP / JSON</p><p class="texto">Dos cámaras: RTSP</p><p class="texto">Omron: acceso pendiente</p></div>
+      <div class="flecha el sube" data-b="1" style="padding-top:90px"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24h32M28 12l12 12-12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="caja el sube" data-b="1" style="flex:1; min-height:0px"><p class="texto" style="color:var(--gold)"><b>Recolector</b></p><p class="texto">Registro temporal</p><p class="texto">Buffer local</p><p class="texto">Envío HTTPS saliente</p></div>
+      <div class="flecha el sube" data-b="2" style="padding-top:90px"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24h32M28 12l12 12-12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="caja el sube" data-b="2" style="flex:1; min-height:0px"><p class="texto" style="color:var(--gold)"><b>AWS · propuesta</b></p><p class="texto">PostgreSQL: telemetría</p><p class="texto">S3: video y datos brutos</p></div>
+    </div>
+    <p class="nota texto-claro el m-fade" data-b="3"><b>Pendiente:</b> sincronización precisa, calibración visual y adquisición en condiciones reales de impresión.</p>
+  </div>
+</section>
+
+<section class="slide" data-label="cemento-seg">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Del video al modelo: cemento-seg</h2>
+    <p class="nota texto-claro el m-fade" data-b="0" style="margin-top:-12px">Avance al 7 de diciembre, según el informe cemento-seg. Las ramas 001, 002 y 003 están implementadas, aún sin unir a main.</p>
+    <div class="rejilla3 el sube" data-b="1">
+      <div class="caja"><p class="h2">100</p><p class="nota">Máscaras aceptadas</p></div>
+      <div class="caja"><p class="h2">84</p><p class="nota">Muestras del piloto</p></div>
+      <div class="caja"><p class="h2">5,5 FPS</p><p class="nota">Inferencia en PC / CPU</p></div>
+      <div class="caja"><p class="h2">91</p><p class="nota">Pruebas automáticas</p></div>
+      <div class="caja"><p class="h2">23</p><p class="nota">Hallazgos corregidos</p></div>
+      <div class="caja"><p class="h2">16,5 min</p><p class="nota">Tiempo activo de etiquetado</p></div>
+    </div>
+    <p class="texto el m-fade" data-b="2">El flujo completo funciona. La precisión del ancho y la generalización todavía no están demostradas.</p>
+  </div>
+</section>
+
+<section class="slide" data-label="SAM">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">SAM 2.1 acelera la anotación</h2>
+    <p class="nota texto-claro el m-fade" data-b="0" style="margin-top:-12px">Rama 001, etiquetado. Video01: 10,5 min · 3.141 fotogramas extraídos a 5 FPS.</p>
+    <div class="proceso" style="align-items:stretch">
+      <div class="caja el sube" data-b="0" style="flex:1; min-height:0px"><p class="texto" style="color:var(--gold)"><b>1 / Proponer</b></p><p class="texto">SAM 2.1 Tiny en CPU.</p><p class="texto">Clic sobre el cordón.</p><p class="texto">Propagación: 0,77 s/frame a 512 px.</p></div>
+      <div class="flecha el sube" data-b="1" style="padding-top:90px"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24h32M28 12l12 12-12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="caja el sube" data-b="1" style="flex:1; min-height:0px"><p class="texto" style="color:var(--gold)"><b>2 / Revisar</b></p><p class="texto">Aceptar, corregir o descartar.</p><p class="texto">69 con cordón; 31 sin cordón.</p><p class="texto">5 descartadas.</p></div>
+      <div class="flecha el sube" data-b="2" style="padding-top:90px"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24h32M28 12l12 12-12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="caja el sube" data-b="2" style="flex:1; min-height:0px"><p class="texto" style="color:var(--gold)"><b>3 / Exportar</b></p><p class="texto">Lote piloto-001: 57 MB.</p><p class="texto">Huellas de archivos y diario de procedencia.</p><p class="texto">Protocolo 1.1: cara superior nueva.</p></div>
+    </div>
+    <p class="nota texto-claro el m-fade" data-b="3">≈364 máscaras/hora en el piloto. Todas se aceptaron como las propuso SAM; hace falta revisión de calidad.</p>
+  </div>
+</section>
+
+<section class="slide" data-label="Dataset">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Dataset reproducible y trazable</h2>
+    <p class="nota texto-claro el m-fade" data-b="0" style="margin-top:-12px">Rama 002, dataset. Imágenes 512 × 352 sin deformación; máscaras 0 = fondo, 1 = cordón, 255 = no evaluar.</p>
+    <div class="col" style="gap:14px; flex:none">
+      <div class="barra-fila el sube" data-b="1">
+        <p class="texto"><b>Entrenamiento</b></p>
+        <div><div class="barra"><span class="con" style="width:390px"></span><span class="sin" style="width:310px"></span></div><p class="nota">39 con cordón · 31 sin cordón</p></div>
+        <p class="h2">70</p>
+      </div>
+      <div class="barra-fila el sube" data-b="1">
+        <p class="texto"><b>Validación</b></p>
+        <div><div class="barra"><span class="con" style="width:60px"></span><span class="sin" style="width:0px"></span></div><p class="nota">6 con cordón · 0 sin cordón</p></div>
+        <p class="h2">6</p>
+      </div>
+      <div class="barra-fila el sube" data-b="1">
+        <p class="texto"><b>Prueba</b></p>
+        <div><div class="barra"><span class="con" style="width:80px"></span><span class="sin" style="width:0px"></span></div><p class="nota">8 con cordón · 0 sin cordón</p></div>
+        <p class="h2">8</p>
+      </div>
+    </div>
+    <div class="col" style="gap:6px; flex:none">
+      <p class="texto el m-fade" data-b="2" style="color:var(--gold)"><b>16 excluidas por separación temporal · gap piloto: 2 s (normal: 10 s)</b></p>
+      <p class="nota texto-claro el m-fade" data-b="3">Las 100 etiquetas cubren solo 21 s de un video; el test no es independiente y no contiene negativos.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-label="U-Net">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">U-Net + MobileNetV3-Large</h2>
+    <p class="nota texto-claro el m-fade" data-b="0" style="margin-top:-12px">Rama 003, primer modelo. Encoder ImageNet · entrenamiento en CPU o Colab · reanudación y evaluación automatizadas.</p>
+    <div class="cuerpo">
+      <div class="col" style="gap:10px">
+        <p class="h2 el m-fade" data-b="1">Resultados del primer entrenamiento</p>
+        <div class="el m-fade" data-b="1" style="display:flex; flex-direction:column; gap:4px">
+          <p class="texto">IoU: 0,90 (8 imágenes de prueba)</p>
+          <p class="texto">Error de ancho: 30 px (33 %, entrenamiento)</p>
+          <p class="texto">Falsos positivos sin cordón: 61 %</p>
+          <p class="texto">19 épocas · ~38 s/época</p>
+          <p class="texto">5,5 FPS en CPU de PC</p>
+        </div>
+        <p class="texto el m-fade" data-b="2" style="color:var(--gold)"><b>Piloto no independiente: no demuestra generalización ni precisión metrológica.</b></p>
+      </div>
+      <div class="col el sube" data-b="1" style="flex:0 0 470px; gap:10px">
+        <div class="marco pantalla" style="height:423px"><img src="medios/t_unet_predicciones.png" alt="Predicciones U-Net en rojo"></div>
+        <p class="nota">Predicciones U-Net en rojo · mismo video, tramo no visto · recorte del informe.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-label="Calidad de etiquetas">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Una máscara no siempre es un cordón</h2>
+    <p class="nota texto-claro el m-fade" data-b="0" style="margin-top:-12px">Hallazgo sobre la calidad de las etiquetas: desde 12,8 s, algunas máscaras incluyen pasadas anteriores de la vuelta en U.</p>
+    <div class="cuerpo">
+      <div class="col el sube" data-b="0" style="gap:10px">
+        <div class="marco pantalla" style="height:350px"><img src="medios/t_mascaras_grafica.png" alt="Ancho estimado de las máscaras en el tiempo"></div>
+        <p class="nota texto-claro"><b>55–135 px:</b> rango observado de un cordón.<br><b>170–340 px:</b> máscaras de varias pasadas.</p>
+      </div>
+      <div class="col el sube" data-b="1" style="gap:10px">
+        <div class="marco pantalla" style="height:350px"><img src="medios/t_mascaras_ejemplos.png" alt="Ejemplos de máscaras de SAM aceptadas"></div>
+        <p class="nota texto-claro">Arriba: 3,4 s y 12,4 s. Abajo: 13,6 s y 16,6 s.<br><b>Máscaras de SAM aceptadas, no predicciones U-Net.</b></p>
+      </div>
+    </div>
+    <p class="nota el m-fade" data-b="1">Fuente: capturas del informe cemento-seg. Recortes de la evidencia disponible; imágenes inferiores parcialmente visibles.</p>
+  </div>
+</section>
+
+<section class="slide" data-label="Próximos pasos">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Mejorar datos antes de cambiar el modelo</h2>
+    <p class="nota texto-claro el m-fade" data-b="0" style="margin-top:-12px">Próximos pasos en dos líneas paralelas: consolidar adquisición industrial y validar el sensor virtual.</p>
+    <div class="cuerpo apretado" style="flex:none">
+      <div class="caja el sube" data-b="1" style="flex:1"><p class="texto" style="color:var(--gold)"><b>Datos y entrenamiento</b></p><p class="texto">Corregir máscaras de 12,8–20,8 s.</p><p class="texto">Etiquetar momentos variados y otras impresiones.</p><p class="texto">Revisión independiente de al menos 10&nbsp;%.</p><p class="texto">Respaldar, reconstruir dataset y entrenar en Colab.</p></div>
+      <div class="caja el sube" data-b="2" style="flex:1"><p class="texto" style="color:var(--gold)"><b>004 / Ancho en milímetros</b></p><p class="texto">Calibrar cámara y extraer perfil de ancho.</p><p class="texto">Validar frente a mediciones físicas.</p><p class="texto">Evaluar generalización y Raspberry Pi.</p><p class="texto">Sincronizar con telemetría industrial.</p></div>
+    </div>
+    <p class="texto el m-fade" data-b="3" style="line-height:1.3"><b>Entregable inmediato:</b> sensor virtual del cordón con precisión cuantificada. AWS y acceso Omron siguen pendientes.</p>
   </div>
 </section>
 
