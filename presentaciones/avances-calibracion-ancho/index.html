@@ -229,6 +229,7 @@ video.sin-nav{pointer-events:auto}
 .portada{font:700 var(--t-h1)/1.12 var(--sans); letter-spacing:-.01em; text-transform:none}
 .h1{font:700 var(--t-h2)/1.15 var(--sans); letter-spacing:-.01em; text-transform:none}
 .zona.centro .portada{max-width:1300px}
+#count{font:500 17px var(--sans); font-stretch:normal; font-variant-numeric:tabular-nums}
 .tapa{display:flex; flex-direction:column; align-items:center; text-align:center}
 .tapa .regla{width:444px; height:5px; background:var(--ink)}
 .tapa .tapa-titulo{font:700 77px/103px var(--mono); letter-spacing:0; text-transform:none; margin:40px 0 40px; color:var(--ink)}
@@ -241,6 +242,8 @@ video.sin-nav{pointer-events:auto}
 .cuerpo.centrado{justify-content:center}
 .marco.lamina .nota{fill:currentColor}
 .texto-claro{color:var(--ink)}
+.lista-puntos{margin:0; padding-left:40px; display:flex; flex-direction:column; gap:32px; max-width:1200px}
+.lista-puntos li::marker{color:var(--gold)}
 .caja{background:var(--panel); border:2px solid var(--faint); border-radius:14px; padding:22px 28px; display:flex; flex-direction:column; gap:8px; min-width:0}
 .rejilla2{display:grid; grid-template-columns:1fr 1fr; gap:20px}
 .rejilla3{display:grid; grid-template-columns:repeat(3,1fr); gap:20px}
@@ -274,7 +277,7 @@ pre.codigo{white-space:pre; color:var(--ink)}
       <h1 class="tapa-titulo">Telemetría, calibración<br>de cámara y medición<br>preliminar del ancho</h1>
       <div class="regla"></div>
       <p class="tapa-sub">Informe de resultados iniciales y plan de continuación</p>
-      <p class="tapa-sub" style="margin-top:28px">Universidad Nacional de Colombia · Argos<br>Visitas técnicas y avance de visión artificial · 25 nov – 7 dic 2026</p>
+      <p class="tapa-sub" style="margin-top:28px">Universidad Nacional de Colombia · Argos</p>
     </div>
   </div>
 </section>
@@ -622,6 +625,20 @@ pre.codigo{white-space:pre; color:var(--ink)}
   </div>
 </section>
 
+<section class="slide" data-label="Tablero ChArUco">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">El tablero ChArUco</h2>
+    <div class="cuerpo">
+      <div class="marco lamina el sube" data-b="0" style="flex:0 0 700px; height:500px; background:#ffffff"><img src="medios/c_tablero_charuco.png" alt="Tablero ChArUco de 7 por 5 casillas con marcadores ArUco en las casillas blancas"></div>
+      <div class="col" style="justify-content:center">
+        <p class="nota texto-claro el m-fade" data-b="1">Es un tablero de ajedrez de 7 × 5 casillas de 32 mm. Las 24 esquinas donde se tocan dos casillas negras son los puntos que se miden en cada fotograma, con precisión menor a un píxel.</p>
+        <p class="nota texto-claro el m-fade" data-b="2">Dentro de cada casilla blanca hay un marcador ArUco de 24 mm: una cuadrícula de 4 × 4 celdas blancas y negras que forma un código. Los 17 marcadores tienen códigos distintos, del diccionario DICT_4X4_50.</p>
+        <p class="nota texto-claro el m-fade" data-b="3">Cada código dice qué marcador se está viendo y, con eso, qué esquinas lo rodean. Así el programa sabe exactamente qué esquina es cada una aunque la boquilla tape parte del tablero o este salga cortado en la imagen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="slide" data-label="Proceso de calibración">
   <div class="zona">
     <h2 class="h1 el m-fade" data-b="0">Proceso de calibración</h2>
@@ -683,6 +700,16 @@ pre.codigo{white-space:pre; color:var(--ink)}
 </section>
 
 <!-- ═══════════ SECCIÓN 2 · ANCHO ═══════════ -->
+<section class="slide" data-label="Notas calibración">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Cuándo y con qué se calibra</h2>
+    <ul class="lista-puntos">
+      <li class="texto el m-fade" data-b="0">La calibración es un proceso que se hace una sola vez por ángulo de cámara. Sólo se hace una nueva calibración si se ha movido la posición de la cámara.</li>
+      <li class="texto el m-fade" data-b="1">El proceso de calibración consume sólo imágenes, no el vídeo mostrado. Del vídeo se extraen los fotogramas con los que se van a trabajar.</li>
+    </ul>
+  </div>
+</section>
+
 <section class="slide" data-label="Sección ancho">
   <div class="zona centro">
     <div class="tapa el m-fade" data-b="0">
@@ -737,7 +764,7 @@ pre.codigo{white-space:pre; color:var(--ink)}
     <div class="proceso">
       <div class="paso el sube" data-b="0">
         <div class="marco pantalla" style="height:420px"><img src="medios/r_gris.jpg" alt="Recorte en gris alrededor de la boquilla"></div>
-        <p class="nota">Recorte en gris</p>
+        <p class="nota">Recorte en gris. El fotograma de 1920 × 1080 se reduce a 960 × 540</p>
       </div>
       <div class="flecha el sube" data-b="1" style="padding-top:186px"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24h32M28 12l12 12-12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="paso el sube" data-b="1">
@@ -761,6 +788,30 @@ pre.codigo{white-space:pre; color:var(--ink)}
       <div class="col">
         <p class="texto el m-fade" data-b="1">Una malla de puntos rodea la punta de la boquilla. Cada punto es un lugar posible para medir: una estación.</p>
         <p class="nota el m-fade texto-claro" data-b="2">Gris: poco rasgado, ahí no hay ranuras. Naranja: su dirección no coincide con la de sus vecinas (curva o esquina). Amarillo: el corte se sale de la imagen útil. Rojo: su perfil no mostró 2 bordes y 4 ranuras. Verde: estaciones que sí miden.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-label="Prueba de la franja">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Prueba de calidad de la franja</h2>
+    <div class="cuerpo">
+      <div class="col el sube" data-b="0" style="flex:0 0 560px; gap:12px">
+        <div class="marco pantalla" style="height:482px"><img src="medios/f_estaciones_ab.jpg" alt="Dos estaciones reales, A sobre el cordón y B junto a la boquilla, con sus franjas"></div>
+        <p class="nota texto-claro">La franja se parte en dos mitades. Negro: mitad superior. Dorado: mitad inferior.</p>
+      </div>
+      <div class="col" style="gap:20px">
+        <div class="col el sube" data-b="1" style="gap:8px; flex:none">
+          <p class="texto" style="color:#1a9e3f"><b>A</b> · correlación 0.95, pasa</p>
+          <div class="marco pantalla" style="height:46px"><img src="medios/f_franja_a.png" alt="Franja enderezada de la estación A"></div>
+          <div class="marco lamina" style="height:166px"><img src="medios/f_mitades_a.png" alt="Brillo de la mitad superior y la inferior de la franja A"></div>
+        </div>
+        <div class="col el sube" data-b="2" style="gap:8px; flex:none">
+          <p class="texto" style="color:#d62728"><b>B</b> · correlación 0.25, no pasa</p>
+          <div class="marco pantalla" style="height:46px"><img src="medios/f_franja_b.png" alt="Franja enderezada de la estación B"></div>
+          <div class="marco lamina" style="height:166px"><img src="medios/f_mitades_b.png" alt="Brillo de la mitad superior y la inferior de la franja B"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -803,6 +854,17 @@ pre.codigo{white-space:pre; color:var(--ink)}
   </div>
 </section>
 
+<section class="slide" data-label="Limitaciones rasgado">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Limitaciones del modelo de rasgado</h2>
+    <ul class="lista-puntos">
+      <li class="texto el m-fade" data-b="0">Aún no existe una comparación de medidas obtenidas con datos reales.</li>
+      <li class="texto el m-fade" data-b="1">La medida obtenida es “circular”, en el sentido de que supone que la distancia de los rasgados siempre es 10 mm, y por eso da lecturas cercanas al resultado deseado.</li>
+    </ul>
+    <p class="nota texto-claro el m-fade" data-b="2" style="margin-top:40px">Es posible eliminar lo segundo usando como traducción entre píxeles y milímetros al proceso de calibración de cámara. De todas maneras, otras opciones aún deben ser exploradas.</p>
+  </div>
+</section>
+
 <!-- red neuronal: paso a paso -->
 <section class="slide" data-label="PerfilNet idea">
   <div class="zona">
@@ -813,7 +875,7 @@ pre.codigo{white-space:pre; color:var(--ink)}
         <p class="nota el m-fade texto-claro" data-b="1">Una red neuronal no sigue reglas escritas a mano: aprende con ejemplos qué forma tiene un borde y qué forma tiene una ranura, y los reconoce aunque estén borrosos o poco contrastados.</p>
         <p class="nota el m-fade texto-claro" data-b="2">Debe correr en una Raspberry Pi, así que la red solo hace el trabajo más pequeño: no mira la imagen completa, sino el perfil de 161 números de cada estación. Las etapas anteriores son las mismas de rasgado.</p>
       </div>
-      <div class="col cifras" style="flex:0 0 420px">
+      <div class="col cifras" style="flex:0 0 420px; justify-content:flex-start">
         <div class="el sube" data-b="2"><p class="h2">5 363</p><p class="nota">parámetros</p></div>
         <div class="el sube" data-b="2"><p class="h2">21 kB</p><p class="nota">de tamaño; se ejecuta solo con NumPy</p></div>
       </div>
@@ -879,6 +941,16 @@ pre.codigo{white-space:pre; color:var(--ink)}
   </div>
 </section>
 
+<section class="slide" data-label="Limitaciones red">
+  <div class="zona">
+    <h2 class="h1 el m-fade" data-b="0">Limitaciones del modelo de red neuronal</h2>
+    <ul class="lista-puntos">
+      <li class="texto el m-fade" data-b="0">Actualmente, la red hereda las debilidades del modelo de rasgado. Por eso deben ampliarse sus datos de entrenamiento a datos etiquetados por técnicas más robustas (como, posiblemente, SAM), por humanos o por redes más pesadas como YOLO.</li>
+      <li class="texto el m-fade" data-b="1">En caso de querer usarse para boquillas que no tengan dientes, aún debe encontrarse una manera de entrenarla para que mantenga generalización.</li>
+    </ul>
+  </div>
+</section>
+
 <section class="slide" data-label="Comparación">
   <div class="zona">
     <h2 class="h1 el m-fade" data-b="0">Comparación de los dos métodos</h2>
@@ -889,7 +961,7 @@ pre.codigo{white-space:pre; color:var(--ink)}
       <p class="texto">Dispersión</p><p class="h2">1.6 mm</p><p class="h2">1.2 mm</p>
       <p class="texto">Tiempo por fotograma</p><p class="h2">58 ms</p><p class="h2">52 ms</p>
     </div>
-    <p class="nota el m-fade texto-claro" data-b="2">Medidos sobre el mismo tramo del video, 450 fotogramas seguidos. La red mide en más fotogramas y con menos dispersión, al mismo costo de tiempo. Falta compararlos con anchos medidos con metro: por ahora solo sabemos que los dos métodos coinciden entre sí.</p>
+    <p class="nota el m-fade texto-claro" data-b="2">Medidos sobre el mismo tramo del video, 450 fotogramas seguidos. La red mide en más fotogramas y con menos dispersión, al mismo costo de tiempo.</p>
   </div>
 </section>
 
