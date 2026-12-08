@@ -230,6 +230,8 @@ video.sin-nav{pointer-events:auto}
 .h1{font:700 var(--t-h2)/1.15 var(--sans); letter-spacing:-.01em; text-transform:none}
 .zona.centro .portada{max-width:1300px}
 #count{font:500 17px var(--sans); font-stretch:normal; font-variant-numeric:tabular-nums}
+#logo{letter-spacing:.22em; margin-left:18px; margin-right:22px}
+:root[data-theme="dark"] #logo{color:#fff}
 .tapa{display:flex; flex-direction:column; align-items:center; text-align:center}
 .tapa .regla{width:444px; height:5px; background:var(--ink)}
 .tapa .tapa-titulo{font:700 77px/103px var(--mono); letter-spacing:0; text-transform:none; margin:40px 0 40px; color:var(--ink)}
@@ -979,6 +981,7 @@ pre.codigo{white-space:pre; color:var(--ink)}
 </div></div>
 
 <nav id="bar" aria-label="Navegación">
+  <span id="logo">ATARRA<span>IA</span></span>
   <button class="btn" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button class="btn" id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
   <div id="track"><div id="ticks"></div><div id="fill"></div><input type="range" id="slider" min="0" max="1" value="0" aria-label="Paso de la presentación"></div>
